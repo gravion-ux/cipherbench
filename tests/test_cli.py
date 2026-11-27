@@ -102,3 +102,10 @@ def test_cli_fail_on_kat_failure_succeeds_when_every_known_answer_passes(tmp_pat
     code = cli.main([str(path), "--fail-on-kat-failure"])
     capsys.readouterr()
     assert code == cli.EXIT_OK
+
+
+def test_oversized_records_file_is_rejected(tmp_path, capsys):
+    big = tmp_path / "big.json"
+    big.write_text("[]" + " " * (cli.MAX_RECORDS_BYTES + 1), encoding="utf-8")
+    assert cli.main([str(big)]) == cli.EXIT_INVALID_INPUT
+    assert "exceeds" in capsys.readouterr().err

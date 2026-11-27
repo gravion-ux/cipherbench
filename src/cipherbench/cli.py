@@ -16,6 +16,8 @@ EXIT_OK = 0
 EXIT_INVALID_INPUT = 1
 EXIT_USAGE = 2
 
+MAX_RECORDS_BYTES = 10 * 1024 * 1024
+
 # A benchmark file may hold the records directly or wrap them in an object.
 RECORD_KEYS = ("records", "results", "benchmark")
 
@@ -35,6 +37,10 @@ def _load_records(path: Path) -> list:
     UTF-8 byte-order mark that plain ``utf-8`` decoding rejects.
     """
     try:
+        if path.stat().st_size > MAX_RECORDS_BYTES:
+            raise RecordsFormatError(
+                f"benchmark file {path} exceeds the {MAX_RECORDS_BYTES}-byte limit"
+            )
         raw = path.read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise RecordsFileError(
